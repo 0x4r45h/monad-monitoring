@@ -1,6 +1,7 @@
 services:
   otel-collector:
     image: otel/opentelemetry-collector-contrib:0.139.0
+    restart: unless-stopped
     command: ["--config=/etc/otel-collector-config.yaml", ""]
     volumes:
       - ./collector/otel-collector-config-local.yaml:/etc/otel-collector-config.yaml
@@ -15,14 +16,17 @@ services:
 
   prometheus:
     image: quay.io/prometheus/prometheus:v2.34.0
+    restart: unless-stopped
     command: --config.file=/etc/prometheus/prometheus.yml --no-scrape.adjust-timestamps
     volumes:
       - ./prometheus/prometheus-open-telem.yaml:/etc/prometheus/prometheus.yml
+      - monad-prometheus-data:/prometheus
     ports:
       - "9090:9090"
 
   grafana:
     image: grafana/grafana:latest
+    restart: unless-stopped
     container_name: grafana
     environment:
       GF_SECURITY_ADMIN_USER: ${GF_SECURITY_ADMIN_USER}
@@ -30,6 +34,7 @@ services:
     volumes:
       - ./grafana/grafana.ini:/etc/grafana/grafana.ini
       - ./grafana/provisioning/:/etc/grafana/provisioning/
+      - monad-grafana-data:/var/lib/grafana
     ports:
       - "3000:3000"
 
@@ -56,3 +61,11 @@ networks:
     ipam:
       config:
         - subnet: 172.31.250.0/24
+
+# Persistent data. External: created once by hand, never created or removed by compose
+# (not even by `down -v`), so Grafana state and Prometheus history survive recreates.
+volumes:
+  monad-grafana-data:
+    external: true
+  monad-prometheus-data:
+    external: true
