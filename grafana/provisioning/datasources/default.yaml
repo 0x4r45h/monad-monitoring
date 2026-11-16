@@ -2,6 +2,10 @@ apiVersion: 1
 
 datasources:
   - name: Open-Telemetry-Prometheus
+    # Pinned: the dashboards reference this uid. It is the uid Grafana derives from the
+    # name, so existing installs keep working; pinning prevents drift.
+    uid: P35E6C0425375C40D
     type: prometheus
+    isDefault: true
     url: http://prometheus:9090
     editable: true
