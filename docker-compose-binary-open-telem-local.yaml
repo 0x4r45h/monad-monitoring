@@ -5,14 +5,12 @@ services:
     command: ["--config=/etc/otel-collector-config.yaml", ""]
     volumes:
       - ./collector/otel-collector-config-local.yaml:/etc/otel-collector-config.yaml
+    # Loopback only: the node pushes OTLP to 127.0.0.1:4317, and Prometheus scrapes :8889
+    # over the compose network. Docker-published ports bypass UFW, so nothing else is
+    # published (pprof/zpages/health/self-metrics/OTLP-HTTP are unused).
     ports:
-      - "1888:1888"   # pprof extension
-      - "8888:8888"   # Prometheus metrics exposed by the collector
-      - "8889:8889"   # Prometheus exporter metrics
-      - "13133:13133" # health_check extension
-      - "4317:4317"   # OTLP gRPC receiver
-      - "55679:55679" # zpages extension
-      - "4318:4318"
+      - "127.0.0.1:4317:4317"   # OTLP gRPC receiver (from the local node)
+      - "127.0.0.1:8889:8889"   # Prometheus exporter metrics (local checks)
 
   prometheus:
     image: quay.io/prometheus/prometheus:v2.34.0
@@ -22,7 +20,7 @@ services:
       - ./prometheus/prometheus-open-telem.yaml:/etc/prometheus/prometheus.yml
       - monad-prometheus-data:/prometheus
     ports:
-      - "9090:9090"
+      - "127.0.0.1:9090:9090"   # loopback only; Grafana uses the compose network
 
   grafana:
     image: grafana/grafana:latest
@@ -54,7 +52,7 @@ services:
       - '--path.sysfs=/host/sys'
       - '--collector.filesystem.mount-points-exclude=^/(sys|proc|dev|host|etc)($$|/)'
     ports:
-      - "9100:9100"
+      - "127.0.0.1:9100:9100"   # loopback only; Prometheus uses the compose network
 
 networks:
   default:
