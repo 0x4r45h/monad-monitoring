@@ -16,6 +16,8 @@ Recent Monad releases also include a native Prometheus endpoint. Since **v0.16.0
 
 Mode 3 uses only this local endpoint and drops OTel completely. It is expected that the Monad Foundation will eventually collect metrics from validators itself instead of validators pushing them, at which point OTel forwarding would no longer be needed. Until that is announced, validators that are required to push metrics should stay on Mode 2.
 
+> **Update (MF Announcement #18, 2026-12-08):** the Monad Foundation decommissioned the OTel collector on mainnet and testnet. Monad processes expose Prometheus metrics directly (`9143` monad-bft, `9144` monad-rpc, `9145` monad-archiver), and the Foundation now scrapes validators' `9143` from `84.32.32.227`. Mode 3 is the recommended mode. Keep `9143`/`9144`/`9145` closed to the public internet and allow `84.32.32.227` to reach `9143` on validators.
+
 This repo offers three modes, so you can move whenever you are ready.
 
 ## Choose a mode
@@ -152,7 +154,7 @@ No SECP key is needed in the collector config for this mode.
 
    ```bash
    # This monitoring stack's Docker network
-   sudo ufw insert 1 allow proto tcp from 172.31.250.0/24 to any port 9143 comment 'monad-monitoring prometheus'
+   sudo ufw insert 1 allow proto tcp from 172.31.250.0/24 to any port 9143,9144 comment 'monad-monitoring prometheus'
 
    # Block everyone else
    sudo ufw deny 9143/tcp comment 'Block public access to metrics port'
