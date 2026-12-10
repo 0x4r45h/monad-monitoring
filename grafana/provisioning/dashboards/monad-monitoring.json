@@ -3084,10 +3084,19 @@
         "refresh": 2,
         "sort": 1,
         "hide": 0,
-        "includeAll": false,
+        "includeAll": true,
         "multi": false,
-        "current": {},
-        "options": []
+        "current": {
+          "selected": true,
+          "text": [
+            "All"
+          ],
+          "value": [
+            "$__all"
+          ]
+        },
+        "options": [],
+        "allValue": ".*"
       }
     ]
   },
